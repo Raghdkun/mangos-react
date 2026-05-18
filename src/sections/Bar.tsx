@@ -1,45 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { BAR_FOOD, COCKTAILS, HOOKAH_FLAVORS } from "../data/menu";
+import { COCKTAILS, COCKTAILS_HEADER, HOOKAH_FLAVORS, HOOKAH_HEADER } from "../data/content";
+import { Rich } from "../components/Rich";
 import { Hookah } from "../components/visuals/Hookah";
 import { Cocktail } from "../components/visuals/Cocktail";
-
-export function BarIntro() {
-  return (
-    <section className="bar-act" id="bar">
-      <div className="bar-intro">
-        <div className="lhs">
-          <h2>
-            SHORT
-            <br />
-            NORTH
-            <br />
-            NIGHTS<span>turned all the way up</span>
-          </h2>
-        </div>
-        <div className="rhs">
-          <p>
-            The patio is heated. The hookah is glowing. The kitchen is open till midnight. Walk in for a drink, stay
-            for the wings, end up booking the back room for next weekend's birthday. That's how it goes.
-          </p>
-          <div className="stats">
-            <div className="stat">
-              <div className="num">12+</div>
-              <div className="lbl">Hookah Flavors</div>
-            </div>
-            <div className="stat">
-              <div className="num">365</div>
-              <div className="lbl">Days On The Patio</div>
-            </div>
-            <div className="stat">
-              <div className="num">1AM</div>
-              <div className="lbl">Last Call Friday</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function HookahRail() {
   const ref = useRef<HTMLElement>(null);
@@ -86,12 +49,10 @@ export function HookahRail() {
           style={{ opacity: headerOpacity, transform: `translate3d(0, ${(1 - headerOpacity) * -16}px, 0)` }}
         >
           <div className="eyebrow" style={{ color: "var(--gold)" }}>
-            Exceptional Hookah
+            {HOOKAH_HEADER.eyebrow}
           </div>
           <h3 style={{ marginTop: 16 }}>
-            House blends.
-            <br />
-            <em>Custom LED.</em>
+            <Rich text={HOOKAH_HEADER.title} />
           </h3>
         </div>
         <div className="hookah-track" ref={trackRef} style={{ transform: `translate3d(${tx}px, 0, 0)` }}>
@@ -119,52 +80,15 @@ export function HookahRail() {
   );
 }
 
-export function BarMenu() {
-  return (
-    <section className="bar-menu" id="menu">
-      <div className="bar-menu-grid">
-        <div className="menu-block reveal">
-          <h4>
-            Starters <small>Made to share</small>
-          </h4>
-          {BAR_FOOD.starters.map((it, i) => (
-            <div key={i} className="menu-item">
-              <div>
-                <div className="name">{it.name}</div>
-                <div className="desc">{it.desc}</div>
-              </div>
-              <div className="price">${it.price}</div>
-            </div>
-          ))}
-        </div>
-        <div className="menu-block reveal">
-          <h4>
-            Mains <small>Hand-held & loaded</small>
-          </h4>
-          {BAR_FOOD.mains.map((it, i) => (
-            <div key={i} className="menu-item">
-              <div>
-                <div className="name">{it.name}</div>
-                <div className="desc">{it.desc}</div>
-              </div>
-              <div className="price">${it.price}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Cocktails() {
   return (
     <section className="cocktails">
       <div className="cocktails-head">
         <div className="eyebrow" style={{ color: "var(--gold)" }}>
-          Behind The Bar
+          {COCKTAILS_HEADER.eyebrow}
         </div>
         <h3 style={{ marginTop: 16 }}>
-          Pour with <em>purpose.</em>
+          <Rich text={COCKTAILS_HEADER.title} />
         </h3>
       </div>
       <div className="cocktail-row">

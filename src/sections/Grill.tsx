@@ -1,22 +1,8 @@
 import { useRef } from "react";
-import { GRILL_MENU, GRILL_STORY } from "../data/menu";
+import { GRILL_INTRO, GRILL_STORY } from "../data/content";
+import { Rich } from "../components/Rich";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { PlateGrill } from "../components/visuals/Plate";
-
-export function GrillBridge() {
-  return (
-    <section className="grill-bridge">
-      <div className="bridge-text">
-        <div className="small">Walk one block</div>
-        <h3>
-          From the bar
-          <br />
-          to the <em>table.</em>
-        </h3>
-      </div>
-    </section>
-  );
-}
 
 export function GrillIntro() {
   return (
@@ -24,34 +10,21 @@ export function GrillIntro() {
       <div className="grill-intro">
         <div>
           <div className="eyebrow" style={{ color: "var(--terra)" }}>
-            Mangos Mediterranean Grill
+            {GRILL_INTRO.eyebrow}
           </div>
           <h2 style={{ marginTop: 24 }}>
-            Where the <em>family</em> eats.
+            <Rich text={GRILL_INTRO.title} />
           </h2>
         </div>
         <div>
-          <p>
-            A halal kitchen built around charcoal, citrus, and slow Sunday lunches. The mezze comes out first. The
-            grill takes its time. Bring the family — bring everyone's family.
-          </p>
+          <p>{GRILL_INTRO.p}</p>
           <div className="meta">
-            <div className="meta-item">
-              <div className="k">Halal</div>
-              <div className="v">Hand-selected, certified, daily delivery</div>
-            </div>
-            <div className="meta-item">
-              <div className="k">Cuisine</div>
-              <div className="v">Lebanese · Jordanian · Levantine</div>
-            </div>
-            <div className="meta-item">
-              <div className="k">Hours</div>
-              <div className="v">Tue–Sun · 11am–10pm</div>
-            </div>
-            <div className="meta-item">
-              <div className="k">Steps from</div>
-              <div className="v">Mangos Sports Bar — same family, one block</div>
-            </div>
+            {GRILL_INTRO.meta.map((m) => (
+              <div className="meta-item" key={m.k}>
+                <div className="k">{m.k}</div>
+                <div className="v">{m.v}</div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -171,73 +144,3 @@ export function GrillStory() {
   );
 }
 
-export function GrillMenu() {
-  return (
-    <section className="grill-menu">
-      <div className="grill-menu-head">
-        <h3>
-          The <em>Menu</em>
-        </h3>
-        <div className="note">Halal certified. Spices toasted in-house. Bread baked daily. Bring everyone.</div>
-      </div>
-      <div className="grill-menu-grid">
-        <div className="grill-menu-block reveal">
-          <h4>
-            Mezze <small>Cold & warm</small>
-          </h4>
-          {GRILL_MENU.mezze.map((it, i) => (
-            <div key={i} className="grill-item">
-              <div>
-                <div className="name">{it.name}</div>
-                <div className="desc">{it.desc}</div>
-              </div>
-              <div className="price">${it.price}</div>
-            </div>
-          ))}
-        </div>
-        <div className="grill-menu-block reveal">
-          <h4>
-            From the Mangal <small>Charcoal-grilled</small>
-          </h4>
-          {GRILL_MENU.grill.map((it, i) => (
-            <div key={i} className="grill-item">
-              <div>
-                <div className="name">{it.name}</div>
-                <div className="desc">{it.desc}</div>
-              </div>
-              <div className="price">${it.price}</div>
-            </div>
-          ))}
-        </div>
-        <div className="grill-menu-block reveal">
-          <h4>
-            Family Plates <small>Slow & shared</small>
-          </h4>
-          {GRILL_MENU.plates.map((it, i) => (
-            <div key={i} className="grill-item">
-              <div>
-                <div className="name">{it.name}</div>
-                <div className="desc">{it.desc}</div>
-              </div>
-              <div className="price">${it.price}</div>
-            </div>
-          ))}
-        </div>
-        <div className="grill-menu-block reveal">
-          <h4>
-            Sweets <small>House-made</small>
-          </h4>
-          {GRILL_MENU.sweets.map((it, i) => (
-            <div key={i} className="grill-item">
-              <div>
-                <div className="name">{it.name}</div>
-                <div className="desc">{it.desc}</div>
-              </div>
-              <div className="price">${it.price}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}

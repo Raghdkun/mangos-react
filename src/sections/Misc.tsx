@@ -1,50 +1,77 @@
 import { useEffect, useRef, useState } from "react";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 import { TileImage } from "../components/visuals/TileImage";
-import { REVIEWS_DATA } from "../data/menu";
-import type { GalleryTile } from "../types";
+import { Mango3D } from "../components/visuals/Mango3D";
+import { FoodImage } from "../components/visuals/FoodImage";
+import { Rich } from "../components/Rich";
+import {
+  EVENTS,
+  FOOTER,
+  GALLERY,
+  GALLERY_TILES,
+  GRILL_PHOTOS,
+  ORDER,
+  REVIEWS,
+  SITE,
+  TEL,
+  VISIT,
+} from "../data/content";
+import { Link } from "../router";
 
-const ROW1: GalleryTile[] = [
-  { kind: "nightlife", label: "LED Hookahs", tag: "Bar" },
-  { kind: "patio", label: "The Heated Patio", tag: "Bar" },
-  { kind: "mezze", label: "Mezze for Two", tag: "Grill" },
-  { kind: "bottles", label: "The Top Shelf", tag: "Bar" },
-  { kind: "spices", label: "Toasted Daily", tag: "Grill" },
-  { kind: "food", label: "Wing Night", tag: "Bar" },
-  { kind: "grill", label: "On The Mangal", tag: "Grill" },
-];
+type Variant = "bar" | "grill";
 
-const ROW2: GalleryTile[] = [
-  { kind: "cocktail", label: "Mango Martini", tag: "Bar" },
-  { kind: "pita", label: "Baked Daily", tag: "Grill" },
-  { kind: "interior", label: "After Hours", tag: "Bar" },
-  { kind: "mezze", label: "Hummus Beiruti", tag: "Grill" },
-  { kind: "nightlife", label: "Sahara Gold", tag: "Bar" },
-  { kind: "grill", label: "Lamb Chops", tag: "Grill" },
-  { kind: "food", label: "Loaded Tots", tag: "Bar" },
-];
-
-export function Gallery() {
+export function Gallery({ variant }: { variant: Variant }) {
   const ref = useRef<HTMLElement>(null);
   const t = useScrollProgress(ref, "enter");
 
+  if (variant === "grill") {
+    const loop = [...GRILL_PHOTOS, ...GRILL_PHOTOS, ...GRILL_PHOTOS];
+    return (
+      <section className="gallery gallery-photo" ref={ref} id="gallery">
+        <div className="gallery-head">
+          <h3>
+            <Rich text={GALLERY.grill.title} />
+          </h3>
+          <div className="eyebrow" style={{ color: "var(--terra)" }}>
+            {GALLERY.grill.handle}
+          </div>
+        </div>
+        <div className="gallery-marquee" style={{ transform: `translate3d(${-t * 600}px, 0, 0)` }}>
+          {loop.map((p, i) => (
+            <figure className="photo-tile" key={i}>
+              <FoodImage seed={p.seed} w={760} h={560} alt={p.label} />
+              <figcaption>{p.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  const mid = Math.ceil(GALLERY_TILES.length / 2);
+  const rowA = GALLERY_TILES.slice(0, mid);
+  const rowB = GALLERY_TILES.slice(mid);
+
   return (
-    <section className="gallery" ref={ref}>
+    <section className="gallery" ref={ref} id="gallery">
       <div className="gallery-head">
         <h3>
-          Around the <em>rooms</em>
+          <Rich text={GALLERY.bar.title} />
         </h3>
         <div className="eyebrow" style={{ color: "var(--gold)" }}>
-          @mangos.614
+          {GALLERY.bar.handle}
         </div>
       </div>
       <div className="gallery-marquee" style={{ transform: `translate3d(${-t * 600}px, 0, 0)` }}>
-        {[...ROW1, ...ROW1].map((tile, i) => (
+        {[...rowA, ...rowA, ...rowA].map((tile, i) => (
           <TileImage key={i} {...tile} />
         ))}
       </div>
-      <div className="gallery-marquee row-2" style={{ transform: `translate3d(${-1200 + t * 600}px, 0, 0)` }}>
-        {[...ROW2, ...ROW2].map((tile, i) => (
+      <div
+        className="gallery-marquee row-2"
+        style={{ transform: `translate3d(${-1200 + t * 600}px, 0, 0)` }}
+      >
+        {[...rowB, ...rowB, ...rowB].map((tile, i) => (
           <div key={i} className="gallery-tile tall">
             <TileImage {...tile} />
           </div>
@@ -54,19 +81,21 @@ export function Gallery() {
   );
 }
 
-export function Reviews() {
+export function Reviews({ variant }: { variant: Variant }) {
+  const list = REVIEWS.filter((r) => r.room === variant || r.room === "both");
   const [active, setActive] = useState(0);
+
   useEffect(() => {
-    const id = setInterval(() => setActive((a) => (a + 1) % REVIEWS_DATA.length), 5500);
+    const id = setInterval(() => setActive((a) => (a + 1) % list.length), 5500);
     return () => clearInterval(id);
-  }, []);
+  }, [list.length]);
 
   return (
     <section className="reviews">
       <div className="reviews-rail">
         <div className="quote-mark">“</div>
         <div className="review-stack">
-          {REVIEWS_DATA.map((r, i) => (
+          {list.map((r, i) => (
             <div key={i} className={`review-frame ${i === active ? "is-active" : ""}`}>
               <blockquote>{r.quote}</blockquote>
               <div className="who">
@@ -80,12 +109,8 @@ export function Reviews() {
           ))}
         </div>
         <div className="review-dots">
-          {REVIEWS_DATA.map((_, i) => (
-            <span
-              key={i}
-              className={i === active ? "is-active" : ""}
-              onClick={() => setActive(i)}
-            />
+          {list.map((_, i) => (
+            <span key={i} className={i === active ? "is-active" : ""} onClick={() => setActive(i)} />
           ))}
         </div>
       </div>
@@ -93,44 +118,33 @@ export function Reviews() {
   );
 }
 
-export function Events() {
+export function Events({ variant }: { variant: Variant }) {
+  const e = EVENTS[variant];
+
   return (
     <section className="events" id="events">
       <div className="events-grid">
         <div>
           <div className="eyebrow" style={{ color: "var(--gold)" }}>
-            Private Events
+            {e.eyebrow}
           </div>
           <h3 style={{ marginTop: 24 }}>
-            Birthday <em>nights.</em>
-            <br />
-            Engagement <em>dinners.</em>
-            <br />
-            Watch <em>parties.</em>
+            <Rich text={e.title} />
           </h3>
           <div className="events-pitch">
-            <p>
-              Reserve the back room at the bar, the family hall at the grill, or both. We close down for parties up to
-              80 — full bar, full kitchen, full attention.
-            </p>
+            <p>{e.pitch}</p>
             <a href="#visit" className="events-cta">
-              Book your night →
+              {e.cta}
             </a>
           </div>
         </div>
         <div className="events-features">
-          <div className="event-feat">
-            <h5>Back Room · Bar</h5>
-            <p>Private LED hookah service, dedicated bartender, projector for the game, capacity 30.</p>
-          </div>
-          <div className="event-feat">
-            <h5>Family Hall · Grill</h5>
-            <p>Long-table dining, custom mezze spread, kafta service, capacity 40.</p>
-          </div>
-          <div className="event-feat">
-            <h5>Both Rooms · One Night</h5>
-            <p>Eat at the grill, party at the bar — coordinated, one bill, one host.</p>
-          </div>
+          {e.features.map((f) => (
+            <div key={f.h} className="event-feat">
+              <h5>{f.h}</h5>
+              <p>{f.p}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -139,239 +153,170 @@ export function Events() {
 
 export function Order() {
   return (
-    <section className="order">
-      <h3>
-        Order <em>in</em>
-      </h3>
-      <div className="sub">From either kitchen — delivery and pickup, every night.</div>
-      <div className="order-grid">
-        <a
-          className="order-card"
-          href="https://www.ubereats.com/columbus/food-delivery/mangos-cafe/CcAGJ9v7TrC2UjaMYdVgZA"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div className="logo">Uber Eats</div>
-          <div className="lbl">Order →</div>
-        </a>
-        <a
-          className="order-card"
-          href="https://www.doordash.com/store/mangos-cafe-columbus-717533/en-US"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div className="logo">DoorDash</div>
-          <div className="lbl">Order →</div>
-        </a>
-        <a
-          className="order-card"
-          href="https://www.grubhub.com/restaurant/mangos-cafe-21-smith-pl-columbus/1410734"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div className="logo">Grubhub</div>
-          <div className="lbl">Order →</div>
-        </a>
-        <a
-          className="order-card"
-          href="https://postmates.com/merchant/mangos-cafe-columbus"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <div className="logo">Postmates</div>
-          <div className="lbl">Order →</div>
-        </a>
-      </div>
-    </section>
-  );
-}
-
-export function Locations() {
-  return (
-    <section className="locations" id="visit">
-      <div className="locations-grid">
-        <div className="loc-card bar">
-          <div>
-            <div className="badge">Sports Bar · Hookah · Kitchen</div>
-            <h4>
-              21 SMITH
-              <br />
-              PLACE
-            </h4>
-            <div className="addr">
-              Short North Arts District
-              <br />
-              Columbus, OH 43201
-            </div>
+    <section className="order" id="order">
+      <div className="order-shell">
+        <div className="order-lead">
+          <div className="eyebrow" style={{ color: "var(--gold)" }}>
+            {ORDER.eyebrow}
           </div>
-          <div className="hours">
-            <div>
-              <span className="day">Sun</span> · 12 PM – 12:30 AM
-            </div>
-            <div>
-              <span className="day">Mon–Thu</span> · 4 PM – 12:30 AM
-            </div>
-            <div>
-              <span className="day">Fri</span> · 4 PM – 1 AM
-            </div>
-            <div>
-              <span className="day">Sat</span> · 12 PM – 1 AM
-            </div>
+          <h3>
+            <Rich text={ORDER.title} />
+          </h3>
+          <p>{ORDER.p}</p>
+          <div className="order-hours">
+            {ORDER.hours.map((h) => (
+              <div key={h.day}>
+                <span>{h.day}</span>
+                {h.time}
+              </div>
+            ))}
           </div>
-          <div className="actions">
-            <a className="primary" href="tel:+16144293694">
-              (614) 429‑3694
-            </a>
-            <a href="https://maps.google.com/?q=21+Smith+Pl+Columbus+OH" target="_blank" rel="noopener noreferrer">
-              Directions
-            </a>
-          </div>
+          <a className="btn-primary" href={TEL}>
+            {ORDER.callLabel}
+          </a>
         </div>
-        <div className="loc-card grill">
-          <div>
-            <div className="badge">Mediterranean Grill · Halal</div>
-            <h4>
-              Mangos
-              <br />
-              Mediterranean Grill
-            </h4>
-            <div className="addr">
-              One block from the bar
-              <br />
-              Short North · Columbus, OH
-            </div>
-          </div>
-          <div className="hours">
-            <div>
-              <span className="day">Tue–Thu</span> · 11 AM – 10 PM
-            </div>
-            <div>
-              <span className="day">Fri</span> · 11 AM – 11 PM
-            </div>
-            <div>
-              <span className="day">Sat</span> · 12 PM – 11 PM
-            </div>
-            <div>
-              <span className="day">Sun</span> · 12 PM – 9 PM
-            </div>
-          </div>
-          <div className="actions">
-            <a className="primary" href="tel:+16144293694">
-              Call the grill
-            </a>
+        <div className="order-grid">
+          {SITE.delivery.map((d) => (
             <a
-              href="https://www.facebook.com/MangosMediterraneanGrill/"
+              key={d.name}
+              className="order-card"
+              href={d.href}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Facebook
+              <div className="logo">{d.name}</div>
+              <div className="lbl">Order →</div>
             </a>
-          </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-export function Footer() {
+export function Visit({ variant }: { variant: Variant }) {
+  const p = VISIT[variant];
+  const today = new Date().getDay();
+  const todayRow = p.hours.find((h) => h.idx.includes(today));
+  const open = !!todayRow && todayRow.time !== "Closed";
+
+  return (
+    <section className={`visit${variant === "grill" ? " light" : ""}`} id="visit">
+      <span className="visit-mark" aria-hidden="true">
+        {p.mark}
+      </span>
+      <div className="visit-inner">
+        <div className="visit-lead">
+          <div className="visit-eyebrow">{p.eyebrow}</div>
+          <h3 className="visit-name">
+            {p.name[0]}
+            <br />
+            {p.name[1]}
+          </h3>
+          <address className="visit-addr">
+            {p.addr[0]}
+            <br />
+            {p.addr[1]}
+          </address>
+          <div className={`visit-status${open ? " is-open" : ""}`}>
+            <span className="visit-dot" aria-hidden="true" />
+            <span>
+              {open ? `Open today · ${todayRow?.time}` : "Closed today — see you tomorrow"}
+            </span>
+          </div>
+          <div className="visit-cta">
+            <a className={`btn-primary${variant === "grill" ? " grill" : ""}`} href={TEL}>
+              {p.callLabel}
+            </a>
+            <a
+              className={`btn-ghost${variant === "grill" ? " grill" : ""}`}
+              href={p.secondary.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {p.secondary.label} →
+            </a>
+          </div>
+        </div>
+        <div className="visit-hours">
+          <div className="visit-hours-label">The week</div>
+          <ul>
+            {p.hours.map((r) => (
+              <li key={r.days} className={r.idx.includes(today) ? "is-today" : ""}>
+                <span className="day">{r.days}</span>
+                <span className="time">{r.time}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Footer({ variant }: { variant: Variant }) {
+  const cross = FOOTER.cross[variant];
+
   return (
     <footer className="footer">
-      <div className="footer-stamp">MANGOS</div>
+      <div className="footer-orb" aria-hidden="true">
+        <Mango3D size={460} />
+      </div>
+      <div className="footer-stamp">{SITE.name.toUpperCase()}</div>
       <div className="footer-grid">
         <div>
           <div className="signoff">
-            Come <em>mango</em> with us.
+            <Rich text={FOOTER.signoff} />
           </div>
-          <p style={{ fontSize: 14, lineHeight: 1.7, maxWidth: 360 }}>
-            Two rooms, one block apart, one family. The bar that turns the patio on year-round. The grill that sets the
-            long table. Both open. Both yours.
-          </p>
+          <p style={{ fontSize: 14, lineHeight: 1.7, maxWidth: 360 }}>{FOOTER.blurb[variant]}</p>
           <div className="socials">
-            <a href="https://www.instagram.com/mangos.614" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              IG
-            </a>
-            <a href="https://www.facebook.com/MangosOhio" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-              FB
-            </a>
-            <a href="https://www.tiktok.com/@mangos614" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-              TT
-            </a>
-            <a
-              href="https://www.facebook.com/MangosMediterraneanGrill/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Grill FB"
-            >
-              G·FB
-            </a>
+            {SITE.socials.map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
+                {s.label}
+              </a>
+            ))}
           </div>
         </div>
         <div>
-          <h5>Visit</h5>
+          <h5>{FOOTER.exploreTitle}</h5>
           <ul>
+            {FOOTER.links[variant].map((l) => (
+              <li key={l.href}>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))}
             <li>
-              <a href="#bar">The Sports Bar</a>
+              <Link to={cross.to}>{cross.label} ↗</Link>
             </li>
             <li>
-              <a href="#grill">The Grill</a>
-            </li>
-            <li>
-              <a href="#events">Private Events</a>
-            </li>
-            <li>
-              <a href="#visit">Hours & Map</a>
+              <Link to="/">{FOOTER.entrance}</Link>
             </li>
           </ul>
         </div>
         <div>
-          <h5>Order</h5>
+          <h5>{FOOTER.orderTitle}</h5>
           <ul>
-            <li>
-              <a
-                href="https://www.ubereats.com/columbus/food-delivery/mangos-cafe/CcAGJ9v7TrC2UjaMYdVgZA"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Uber Eats
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.doordash.com/store/mangos-cafe-columbus-717533/en-US"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                DoorDash
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.grubhub.com/restaurant/mangos-cafe-21-smith-pl-columbus/1410734"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Grubhub
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://postmates.com/merchant/mangos-cafe-columbus"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Postmates
-              </a>
-            </li>
+            {SITE.delivery.map((d) => (
+              <li key={d.name}>
+                <a href={d.href} target="_blank" rel="noopener noreferrer">
+                  {d.name}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
-          <h5>Contact</h5>
+          <h5>{FOOTER.contactTitle}</h5>
           <ul>
-            <li>(614) 429‑3694</li>
-            <li>mangoscafecbus@gmail.com</li>
-            <li>21 Smith Pl, Columbus OH</li>
             <li>
-              <a href="http://mangosbh.mkiosk.info/?1527" target="_blank" rel="noopener noreferrer">
+              <a href={TEL}>{SITE.phoneLabel}</a>
+            </li>
+            <li>
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </li>
+            <li>{SITE.address}</li>
+            <li>
+              <a href={SITE.loyaltyUrl} target="_blank" rel="noopener noreferrer">
                 Loyalty Program
               </a>
             </li>
@@ -379,8 +324,10 @@ export function Footer() {
         </div>
       </div>
       <div className="copy">
-        <div>© 2026 Mangos Cafe · Columbus, OH</div>
-        {/* <div>Designed with mango juice</div> */}
+        <div>{SITE.copyright}</div>
+        <Link to="/" className="copy-switch">
+          {FOOTER.changeRoom}
+        </Link>
       </div>
     </footer>
   );

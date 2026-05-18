@@ -1,12 +1,22 @@
 import { useEffect, useState } from "react";
-import logo from "../public/logo.png";
+import { NAV, NAV_CTA, SITE } from "../data/content";
+import { Link } from "../router";
 
-export function Nav() {
+const LIGHT_SECTIONS = [
+  ".grill-act",
+  ".grill-story",
+  ".grill-sig",
+  ".grill-menu",
+  ".gallery-photo",
+  ".visit.light",
+  ".item-page.light",
+];
+
+export function PageNav({ variant }: { variant: "bar" | "grill" }) {
+  const { links, cross } = NAV[variant];
   const [onLightBg, setOnLightBg] = useState(false);
 
   useEffect(() => {
-    const LIGHT_SECTIONS = [".grill-act", ".grill-story", ".grill-menu"];
-
     const parseRgb = (value: string): [number, number, number] | null => {
       const m = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
       if (!m) return null;
@@ -25,7 +35,7 @@ export function Nav() {
     };
 
     const updateNavTheme = () => {
-      const nav = document.querySelector(".nav");
+      const nav = document.querySelector(".page-nav");
       const navRect = nav?.getBoundingClientRect();
       const sampleY = navRect
         ? Math.min(window.innerHeight - 2, Math.max(1, Math.floor(navRect.bottom - 6)))
@@ -41,7 +51,7 @@ export function Nav() {
 
         for (const el of stack) {
           if (!(el instanceof HTMLElement)) continue;
-          if (el.closest(".nav")) continue;
+          if (el.closest(".page-nav")) continue;
           if (el.classList.contains("grain")) continue;
           target = el.closest("section") ?? el;
           break;
@@ -63,11 +73,7 @@ export function Nav() {
         if (luminance > 142) lightVotes += 1;
       }
 
-      if (!totalVotes) {
-        setOnLightBg(false);
-        return;
-      }
-
+      if (!totalVotes) return;
       setOnLightBg(lightVotes >= 2);
     };
 
@@ -82,19 +88,24 @@ export function Nav() {
   }, []);
 
   return (
-    <nav className={`nav ${onLightBg ? "nav-on-light" : "nav-on-dark"}`}>
-      <a href="#top" className="mark">
-        <img src={logo} alt="Mangos" className="mark-logo" />
-        <span className="sr-only">Mangos</span>
-      </a>
+    <nav className={`page-nav ${onLightBg ? "nav-on-light" : "nav-on-dark"}`}>
+      <Link to="/" className="mark" aria-label="Back to entrance">
+        <img src={SITE.assets.logo} alt={SITE.name} className="mark-logo" />
+        <span className="sr-only">{SITE.name} — back to entrance</span>
+      </Link>
       <div className="nav-links">
-        <a href="#bar">Sports Bar</a>
-        <a href="#grill">Grill</a>
-        <a href="#menu">Menu</a>
-        <a href="#events">Events</a>
-        <a href="#visit">Visit</a>
+        {links.map((l) => (
+          <a key={l.href} href={l.href}>
+            {l.label}
+          </a>
+        ))}
+        <Link to={cross.to} className="nav-cross">
+          {cross.label} →
+        </Link>
       </div>
-      <button className="nav-cta">Reserve →</button>
+      <a className="nav-cta" href={NAV_CTA.href}>
+        {NAV_CTA.label}
+      </a>
     </nav>
   );
 }
